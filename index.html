@@ -7,12 +7,12 @@
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:site_name" content="Грузодело — грузоперевозки в Коломне">
-<meta property="og:title" content="Грузоперевозки в Коломне — Грузодело">
-<meta property="og:description" content="Грузоперевозки, квартирные и дачные переезды, перевозка мебели, грузчики и вывоз мусора в Коломне и ближайших городах.">
+<meta property="og:site_name" content="Грузодело — грузоперевозки в Коломне и Воскресенске">
+<meta property="og:title" content="Грузоперевозки в Коломне и Воскресенске — Грузодело">
+<meta property="og:description" content="Грузоперевозки, квартирные и дачные переезды, перевозка мебели, грузчики и вывоз в Коломне и Воскресенске.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Грузоперевозки в Коломне и между городами. Квартирные и дачные переезды, грузчики, вывоз мебели и демонтаж. Звоните 8-999-678-51-97.">
-<title>Грузоперевозки в Коломне — переезды, грузчики, вывоз</title>
+<meta name="description" content="Грузоперевозки в Коломне и Воскресенске: переезды, перевозка мебели, грузчики и вывоз. Звоните 8-999-678-51-97.">
+<title>Грузоперевозки в Коломне и Воскресенске — переезды, грузчики, вывоз</title>
 
 <script type="application/ld+json">
 {
@@ -23,7 +23,7 @@
   "telephone": "+79996785197",
   "areaServed": [
     {"@type": "City", "name": "Коломна"},
-    {"@type": "AdministrativeArea", "name": "Московская область"}
+    {"@type": "City", "name": "Воскресенск"}
   ],
   "serviceType": [
     "Грузоперевозки",
@@ -36,93 +36,6 @@
   ],
   "availableLanguage": "Russian"
 }
-
-// Подтверждение перед звонками и внешними HTTP(S)-ссылками.
-// Ползунок — клиентский UX-барьер, а не полноценная серверная CAPTCHA.
-const humanModal = document.getElementById('humanCheck');
-const humanSlider = document.getElementById('humanSlider');
-const humanSliderInput = document.getElementById('humanSliderInput');
-const humanSliderThumb = humanSlider?.querySelector('.human-slider-thumb');
-const humanSliderLabel = document.getElementById('humanSliderLabel');
-const humanCaption = document.getElementById('humanCheckCaption');
-let pendingHumanUrl = null, humanModalOpener = null, humanVerified = false, humanActionTimer = null;
-
-const resetHumanSlider = () => {
-  humanVerified = false;
-  if (humanActionTimer) { window.clearTimeout(humanActionTimer); humanActionTimer = null; }
-  if (humanSliderInput) { humanSliderInput.value = '0'; humanSliderInput.defaultValue = '0'; }
-  if (humanSliderThumb) humanSliderThumb.style.left = '5px';
-  humanSlider?.classList.remove('is-success');
-  if (humanSliderLabel) humanSliderLabel.textContent = 'Проведите вправо';
-  if (humanCaption) humanCaption.textContent = 'Защита от автоматических переходов';
-};
-const closeHumanCheck = () => {
-  if (!humanModal) return;
-  if (humanActionTimer) { window.clearTimeout(humanActionTimer); humanActionTimer = null; }
-  humanModal.classList.remove('is-open');
-  humanModal.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
-  pendingHumanUrl = null;
-  resetHumanSlider();
-  humanModalOpener?.focus?.();
-};
-const openHumanCheck = (url, opener) => {
-  if (!humanModal) { window.location.assign(url); return; }
-  resetHumanSlider();
-  pendingHumanUrl = url;
-  humanModalOpener = opener;
-  humanModal.classList.add('is-open');
-  humanModal.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
-  humanSliderInput?.focus?.({preventScroll:true});
-};
-const completeHumanCheck = () => {
-  if (humanVerified || !pendingHumanUrl) return;
-  humanVerified = true;
-  humanSlider?.classList.add('is-success');
-  if (humanSliderLabel) humanSliderLabel.textContent = 'Проверка пройдена';
-  if (humanCaption) humanCaption.textContent = 'Готово! Выполняем действие…';
-  const destination = pendingHumanUrl;
-  pendingHumanUrl = null;
-  humanActionTimer = window.setTimeout(() => {
-    humanActionTimer = null;
-    humanModal?.classList.remove('is-open');
-    humanModal?.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    resetHumanSlider();
-    if (destination) window.location.assign(destination);
-  }, 420);
-};
-const updateHumanSlider = () => {
-  if (!humanSliderInput || humanVerified) return;
-  const value = Number(humanSliderInput.value);
-  const width = humanSlider?.clientWidth || 300;
-  const thumb = humanSliderThumb?.offsetWidth || 64;
-  const maxLeft = Math.max(5, width - thumb - 5);
-  if (humanSliderThumb) humanSliderThumb.style.left = `${5 + (maxLeft - 5) * value / 100}px`;
-  if (value >= 96) completeHumanCheck();
-};
-humanSliderInput?.addEventListener('input', updateHumanSlider);
-humanSliderInput?.addEventListener('change', updateHumanSlider);
-humanModal?.querySelectorAll('[data-human-close]').forEach(el => el.addEventListener('click', closeHumanCheck));
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && humanModal?.classList.contains('is-open')) closeHumanCheck();
-});
-document.addEventListener('click', event => {
-  const link = event.target.closest('a[href]');
-  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const raw = link.getAttribute('href') || '';
-  const isPhone = /^tel:/i.test(raw);
-  let isExternal = false;
-  try {
-    const parsed = new URL(raw, window.location.href);
-    isExternal = /^https?:$/.test(parsed.protocol) && parsed.origin !== window.location.origin;
-  } catch (_) {}
-  if (!isPhone && !isExternal) return;
-  event.preventDefault();
-  event.stopPropagation();
-  openHumanCheck(link.href, link);
-}, true);
 
 </script>
 
@@ -164,7 +77,8 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-s
 .social-tile.phone-tile:hover{transform:translateY(-3px);background:#1d2416}
 @media(max-width:900px){.hero-photo{min-height:0}.hero-photo img{height:auto;max-height:520px}.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:580px){.service-grid{grid-template-columns:1fr}.service img{height:auto;max-height:none}.gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:none}.gallery-grid img:first-child{grid-column:span 2}.social-grid{grid-template-columns:1fr 1fr}.hero-photo img{height:auto}}
-\n@media(max-width:900px){.links{display:none;position:absolute;top:76px;left:0;right:0;background:#11130f;padding:22px 25px;flex-direction:column;border-bottom:1px solid var(--line)}.links.show{display:flex}.menu{display:block}.nav-right .btn{display:none}.hero-grid,.benefits-grid,.contact-grid{grid-template-columns:1fr}.hero-photo{min-height:360px}.hero-photo img{height:360px}.photo-tag{left:10px}.service-grid{grid-template-columns:repeat(2,1fr)}.process-grid{grid-template-columns:repeat(2,1fr)}.benefit-photo img{height:360px}.gallery-grid{grid-template-rows:180px 180px}}
+
+@media(max-width:900px){.links{display:none;position:absolute;top:76px;left:0;right:0;background:#11130f;padding:22px 25px;flex-direction:column;border-bottom:1px solid var(--line)}.links.show{display:flex}.menu{display:block}.nav-right .btn{display:none}.hero-grid,.benefits-grid,.contact-grid{grid-template-columns:1fr}.hero-photo{min-height:360px}.hero-photo img{height:360px}.photo-tag{left:10px}.service-grid{grid-template-columns:repeat(2,1fr)}.process-grid{grid-template-columns:repeat(2,1fr)}.benefit-photo img{height:360px}.gallery-grid{grid-template-rows:180px 180px}}
 @media(max-width:580px){.wrap{width:min(100% - 28px,var(--max))}.topline .wrap{font-size:10px}.nav{height:66px}.links{top:66px}.brand{font-size:16px}.phone{font-size:13px}.hero{padding:42px 0}.hero-grid{gap:26px}h1{font-size:43px;letter-spacing:-2px}.hero-copy{font-size:14px}.hero-photo img{height:300px}.hero-photo{min-height:300px}.stats-grid{grid-template-columns:1fr 1fr;gap:16px}.stat{padding:4px 10px;border:0}.stat:first-child{padding-left:10px}.stat strong{font-size:22px}section{padding:60px 0}.section-head{display:block}.section-head p{margin-top:13px}.service-grid{grid-template-columns:1fr}.service img{height:220px}.benefit-list{grid-template-columns:1fr}.gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:170px 170px 170px}.gallery-grid img:first-child{grid-row:auto;grid-column:span 2}.process-grid{grid-template-columns:1fr 1fr}.cta-panel{padding:26px;display:block}.cta-panel .btn{margin-top:18px;width:100%}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.foot{display:block}.foot span{display:block;margin-top:8px}}
 
 /* Final responsive overrides */
@@ -293,10 +207,62 @@ body>*{position:relative;z-index:1}
 @media(max-width:480px){.human-check{padding:12px}.human-check-dialog{padding:34px 20px 27px;border-radius:22px}.human-slider{height:68px}.human-slider-thumb{width:56px;height:56px}.human-check-description{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.human-check-dialog{animation:none}.human-slider-thumb{transition:none}}
 
-</style>
+/* Mobile layout refinements */
+html{scroll-padding-top:82px;-webkit-text-size-adjust:100%}
+img{max-width:100%}
+button,a,.btn{touch-action:manipulation}
+.mobile-call{display:none}
+@media(max-width:720px){
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .topline .wrap{justify-content:center;text-align:center;padding:8px 0;font-size:10px;letter-spacing:.04em}
+  .topline .wrap>span:last-child{display:none}
+  header{top:0}
+  .nav{gap:10px}
+  .brand{min-width:0}
+  .brand small{font-size:9px;letter-spacing:1px}
+  .phone{font-size:12px}
+  .menu{width:44px;height:44px;flex:0 0 44px;border:1px solid rgba(192,237,105,.24);border-radius:12px}
+  .links{top:100%;padding:14px 18px;gap:4px;box-shadow:0 18px 30px rgba(0,0,0,.24)}
+  .links a{min-height:44px;display:flex;align-items:center}
+  .hero{padding:30px 0 38px}
+  .hero-grid{gap:22px}
+  h1{font-size:clamp(36px,10vw,46px);line-height:1.04;letter-spacing:-1.6px}
+  .hero-copy{font-size:15px;line-height:1.6}
+  .hero-actions{display:grid;grid-template-columns:1fr;gap:10px;margin:20px 0}
+  .hero-actions .btn{width:100%;min-height:52px}
+  .quick-points{gap:10px 14px;font-size:12px}
+  .hero-photo{padding:7px;border-radius:16px}
+  .hero-photo img{border-radius:11px}
+  .photo-tag{bottom:14px;left:14px;right:14px;padding:12px 14px;font-size:13px}
+  .stats-grid{gap:8px}
+  .stat{min-height:78px;padding:10px 6px!important;border:1px solid rgba(181,203,160,.12);border-radius:12px;background:rgba(255,255,255,.025)}
+  .stat strong{font-size:18px}
+  .stat span{font-size:10px;line-height:1.35}
+  section{padding:48px 0}
+  .section-head h2{font-size:clamp(27px,7vw,34px);letter-spacing:-.8px}
+  .section-head p{font-size:14px;line-height:1.55}
+  .service{border-radius:16px}
+  .service img{max-height:250px;object-fit:cover}
+  .service-body{padding:18px}
+  .service a{display:inline-flex;min-height:40px;align-items:center}
+  .process-grid{gap:10px}
+  .step{padding:16px 13px;border-radius:14px}
+  .step h3{font-size:15px;line-height:1.35}
+  .step p{font-size:12px;line-height:1.45}
+  .cta-panel{border-radius:18px}
+  .contact-grid{gap:14px}
+  .contact-info,.social-panel,.form{padding:20px;border-radius:16px}
+  .contact-phone{font-size:24px}
+  .social-grid{gap:9px}
+  .social-tile{min-height:100px;padding:13px}
+  .faq-q{min-height:54px;text-align:left}
+  .foot{padding-bottom:4px}
+  .mobile-call{position:fixed;z-index:25;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 18px;border:1px solid rgba(220,243,177,.55);border-radius:15px;background:linear-gradient(120deg,#c7ef79,#e3d18a 52%,#c4e58a);box-shadow:0 12px 36px rgba(0,0,0,.36);color:#152014;font-weight:900;font-size:16px}
+}
+@media(max-width:380px){.phone{display:none}.process-grid{grid-template-columns:1fr}.social-tile{min-height:88px}.stat strong{font-size:16px}}
 </head>
 <body>
-<div class="topline"><div class="wrap"><span><b>КОЛОМНА</b> · ВОСКРЕСЕНСК · БЛИЖАЙШИЕ ГОРОДА</span><span>Работаем по предварительной договорённости</span></div></div>
+<div class="topline"><div class="wrap"><span><b>КОЛОМНА</b> · ВОСКРЕСЕНСК</span><span>Выезд в день обращения — по договорённости</span></div></div>
 <header><div class="wrap nav">
 <a class="brand" href="#top"><span class="brand-mark">↗</span><span>ГРУЗО<span style="color:var(--lime)">ДЕЛО</span><small>ПЕРЕВОЗКИ · ПЕРЕЕЗДЫ</small></span></a>
 <nav class="links" id="navlinks"><a href="#services">Услуги</a><a href="#about">О нас</a><a href="#work">Наши работы</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a></nav>
@@ -304,17 +270,17 @@ body>*{position:relative;z-index:1}
 </div></header>
 <main id="top">
 <section class="hero"><div class="wrap hero-grid">
-<div><div class="eyebrow">Грузоперевозки в Коломне</div><h1>ПЕРЕВЕЗЁМ.<br><span>РАЗГРУЗИМ.</span><br>ПОМОЖЕМ.</h1>
-<p class="hero-copy">Грузоперевозки по Коломне и межгороду. Квартирные и дачные переезды, перевозка мебели, техники и личных вещей. Поможем с погрузкой и разгрузкой.</p>
+<div><div class="eyebrow">Грузоперевозки в Коломне и Воскресенске</div><h1>ПЕРЕВЕЗЁМ.<br><span>РАЗГРУЗИМ.</span><br>ПОМОЖЕМ.</h1>
+<p class="hero-copy">Грузоперевозки в Коломне и Воскресенске. Квартирные и дачные переезды, перевозка мебели, техники и личных вещей. Поможем с погрузкой и разгрузкой.</p>
 <div class="hero-actions"><a class="btn" href="tel:+79996785197">☎ Позвонить: 8-999-678-51-97</a><a class="btn outline" href="#contacts">Связаться с нами →</a></div>
-<div class="quick-points"><span><b class="tick">✓</b> Аккуратная погрузка</span><span><b class="tick">✓</b> Город и межгород</span><span><b class="tick">✓</b> По договорённости</span></div></div>
+<div class="quick-points"><span><b class="tick">✓</b> Аккуратная погрузка</span><span><b class="tick">✓</b> Коломна и Воскресенск</span><span><b class="tick">✓</b> По договорённости</span></div></div>
 <div class="hero-photo"><img src="assets/winter-truck.jpg" alt="Грузовой автомобиль для перевозок"><div class="photo-tag"><small>ВАШ ГРУЗ — НАША ЗАБОТА</small>Перевозки без лишних хлопот</div></div>
 </div></section>
-<div class="stats"><div class="wrap stats-grid"><div class="stat"><strong>Коломна</strong><span>Основной город работы</span></div><div class="stat"><strong>Город</strong><span>И междугородние направления</span></div><div class="stat"><strong>Помощь</strong><span>Погрузка и разгрузка по запросу</span></div><div class="stat"><strong>Коломна</strong><span>Местная подача транспорта</span></div></div></div>
+<div class="stats"><div class="wrap stats-grid"><div class="stat"><strong>Коломна</strong><span>Основной город работы</span></div><div class="stat"><strong>Город</strong><span>Воскресенск и окрестности</span></div><div class="stat"><strong>Помощь</strong><span>Погрузка и разгрузка по запросу</span></div><div class="stat"><strong>Коломна</strong><span>Местная подача транспорта</span></div></div></div>
 <section class="services" id="services"><div class="wrap"><div class="section-head"><div><div class="kicker">Что мы делаем</div><h2>Услуги для ваших задач</h2></div><p>Можно заказать только автомобиль или комплексную помощь с переносом, погрузкой и разгрузкой вещей.</p></div>
 <div class="service-grid">
 <article class="service"><img src="assets/moving.webp" alt="Переезд квартиры"><div class="service-body"><h3>Квартирные и дачные переезды</h3><p>Перевезём мебель, коробки, бытовую технику и личные вещи.</p><a href="#contacts">ОБСУДИТЬ ПЕРЕЕЗД →</a></div></article>
-<article class="service"><img src="assets/cargo-boxes.webp" alt="Перевозка коробок и вещей"><div class="service-body"><h3>Грузоперевозки</h3><p>Доставка грузов по Коломне, области и в другие города.</p><a href="#contacts">ЗАКАЗАТЬ ПЕРЕВОЗКУ →</a></div></article>
+<article class="service"><img src="assets/cargo-boxes.webp" alt="Перевозка коробок и вещей"><div class="service-body"><h3>Грузоперевозки</h3><p>Доставка грузов по Коломне и Воскресенску.</p><a href="#contacts">ЗАКАЗАТЬ ПЕРЕВОЗКУ →</a></div></article>
 <article class="service"><img src="assets/furniture-wrapped.webp" alt="Упакованная мебель"><div class="service-body"><h3>Перевозка мебели</h3><p>Бережно разместим и зафиксируем мебель и крупные предметы.</p><a href="#contacts">УЗНАТЬ ПОДРОБНОСТИ →</a></div></article>
 <article class="service"><img src="assets/moving-team.webp" alt="Грузчики переносят вещи"><div class="service-body"><h3>Услуги грузчиков</h3><p>Помощь с переносом, погрузкой и разгрузкой вещей и мебели.</p><a href="#contacts">НУЖНЫ ГРУЗЧИКИ →</a></div></article>
 <article class="service"><img src="assets/dismantling.webp" alt="Демонтаж и вынос"><div class="service-body"><h3>Демонтаж и вынос</h3><p>Помощь с разборкой мебели, перегородок и выносом материалов.</p><a href="#contacts">ОБСУДИТЬ РАБОТЫ →</a></div></article>
@@ -323,7 +289,7 @@ body>*{position:relative;z-index:1}
 </div></div></section>
 <section id="about"><div class="wrap benefits-grid"><div class="benefit-photo"><img src="assets/team.webp" alt="Грузчики выполняют погрузку коробок"></div><div><div class="kicker">Почему удобно работать с нами</div><h2 style="font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-1.5px;margin:10px 0">Переезд — это проще, когда есть кому помочь</h2><p style="color:var(--muted);font-size:14px">Подстроимся под задачу: от перевозки нескольких вещей до комплексного переезда. Детали и стоимость согласуем до начала работ.</p><div class="benefit-list">
 <div class="benefit"><div class="icon">✓</div><b>Понятная договорённость</b><p>Обсуждаем объём и условия заранее.</p></div>
-<div class="benefit"><div class="icon">↗</div><b>Город и межгород</b><p>Маршрут согласуем при обращении.</p></div>
+<div class="benefit"><div class="icon">↗</div><b>Коломна и Воскресенск</b><p>Работаем в двух городах и рядом с ними.</p></div>
 <div class="benefit"><div class="icon">▣</div><b>Помощь с грузом</b><p>Погрузка и разгрузка по запросу.</p></div>
 <div class="benefit"><div class="icon">◷</div><b>Удобное время</b><p>Подберём время по предварительной договорённости.</p></div>
 </div></div></div></section>
@@ -352,7 +318,7 @@ body>*{position:relative;z-index:1}
       <button class="album-close" id="closeAlbum" type="button" aria-label="Закрыть альбом">×</button>
     </div>
     <div class="album-grid">
-      <figure class="album-item"><img src="assets/cargo-boxes.webp" alt="Грузоперевозки — город и междугородние направления" loading="lazy"><figcaption><b>Грузоперевозки</b><span>Город и междугородние направления</span></figcaption></figure>
+      <figure class="album-item"><img src="assets/cargo-boxes.webp" alt="Грузоперевозки в Коломне и Воскресенске" loading="lazy"><figcaption><b>Грузоперевозки</b><span>Коломна и Воскресенск</span></figcaption></figure>
       <figure class="album-item"><img src="assets/moving.webp" alt="Переезды — квартиры, дома и офисы" loading="lazy"><figcaption><b>Переезды</b><span>Квартиры, дома и офисы</span></figcaption></figure>
       <figure class="album-item"><img src="assets/careful-loading.jpg" alt="Цена известна заранее" loading="lazy"><figcaption><b>Цена известна заранее</b><span>Условия согласуем до начала работ</span></figcaption></figure>
       <figure class="album-item"><img src="assets/junk-removal.webp" alt="Вывоз мусора, мебели и хлама" loading="lazy"><figcaption><b>Вывоз мусора</b><span>Мебель, ненужные вещи и хлам</span></figcaption></figure>
@@ -368,15 +334,17 @@ body>*{position:relative;z-index:1}
 </div></div></section>
 <div class="cta"><div class="wrap"><div class="cta-panel"><div><h2>Нужно что-то перевезти?</h2><p>Позвоните — обсудим маршрут, объём и подходящее время.</p></div><a class="btn" href="tel:+79996785197">☎ 8-999-678-51-97</a></div></div></div>
 <section class="faq" id="faq"><div class="wrap"><div class="section-head"><div><div class="kicker">Ответы на вопросы</div><h2>Часто спрашивают</h2></div></div><div class="faq-list">
-<div class="faq-item"><button class="faq-q">В какие города вы ездите?<span>+</span></button><div class="faq-a">Работаем по Коломне и рассматриваем междугородние перевозки. Направление и возможность поездки уточняйте по телефону.</div></div>
+<div class="faq-item"><button class="faq-q">В каких городах вы работаете?<span>+</span></button><div class="faq-a">Работаем в Коломне и Воскресенске, а также рядом с ними. Позвоните, чтобы уточнить возможность подачи.</div></div>
 <div class="faq-item"><button class="faq-q">Можно заказать только машину без грузчиков?<span>+</span></button><div class="faq-a">Да, состав заказа обсуждается индивидуально. Сообщите, нужна ли помощь с погрузкой и разгрузкой.</div></div>
 <div class="faq-item"><button class="faq-q">От чего зависит стоимость?<span>+</span></button><div class="faq-a">На цену влияют маршрут, объём и характер груза, этажность, необходимость грузчиков и дополнительные работы. Стоимость согласуем перед заказом.</div></div>
 <div class="faq-item"><button class="faq-q">Можно перевезти крупную технику или мебель?<span>+</span></button><div class="faq-a">Да, такие заказы можно обсудить отдельно. Лучше заранее описать габариты и особенности груза.</div></div>
 </div></div></section>
 <section id="contacts"><div class="wrap"><div class="section-head"><div><div class="kicker">Связаться с нами</div><h2>Свяжитесь с нами удобным способом</h2></div><p>Позвоните по телефону. Ссылки на мессенджеры подключим, когда вы предоставите адреса аккаунтов.</p></div>
-<div class="contact-grid"><div class="contact-info"><h3>Грузоперевозки в Коломне</h3><p>Переезды, перевозка мебели и техники, помощь грузчиков, вывоз и демонтаж.</p><a class="contact-phone" href="tel:+79996785197">☎ 8-999-678-51-97</a><div class="contact-line">📍 Коломна и ближайшие города</div><div class="contact-line">🕒 Время заказа — по предварительной договорённости</div><div class="contact-line">Нажмите на номер, чтобы позвонить</div></div><div class="social-panel"><h3>Свяжитесь с нами удобным способом</h3><p>Телефон доступен для звонка. Иконки мессенджеров подготовлены — добавим ссылки после получения адресов аккаунтов.</p><div class="social-grid"><a class="social-tile phone-tile" href="tel:+79996785197"><span class="social-icon">☎</span><b>Телефон</b><small>Позвонить</small></a><div class="social-tile"><span class="social-icon">➤</span><b>Telegram</b><small>Ссылка будет добавлена</small></div><div class="social-tile"><span class="social-icon">◉</span><b>WhatsApp</b><small>Ссылка будет добавлена</small></div><div class="social-tile"><span class="social-icon">M</span><b>MAX</b><small>Ссылка будет добавлена</small></div><div class="social-tile"><span class="social-icon">◎</span><b>Instagram</b><small>Ссылка будет добавлена</small></div></div></div></div></div></div></section>
+<div class="contact-grid"><div class="contact-info"><h3>Грузоперевозки в Коломне</h3><p>Переезды, перевозка мебели и техники, помощь грузчиков, вывоз и демонтаж.</p><a class="contact-phone" href="tel:+79996785197">☎ 8-999-678-51-97</a><div class="contact-line">📍 Коломна и Воскресенск</div><div class="contact-line">🕒 Время заказа — по предварительной договорённости</div><div class="contact-line">Нажмите на номер, чтобы позвонить</div></div><div class="social-panel"><h3>Свяжитесь с нами удобным способом</h3><p>Телефон доступен для звонка. Иконки мессенджеров подготовлены — добавим ссылки после получения адресов аккаунтов.</p><div class="social-grid"><a class="social-tile phone-tile" href="tel:+79996785197"><span class="social-icon">☎</span><b>Телефон</b><small>Позвонить</small></a><div class="social-tile"><span class="social-icon">➤</span><b>Telegram</b><small>Ссылка будет добавлена</small></div><div class="social-tile"><span class="social-icon">◉</span><b>WhatsApp</b><small>Ссылка будет добавлена</small></div><div class="social-tile"><span class="social-icon">M</span><b>MAX</b><small>Ссылка будет добавлена</small></div><div class="social-tile"><span class="social-icon">◎</span><b>Instagram</b><small>Ссылка будет добавлена</small></div></div></div></div></div></div></section>
 </main>
 <footer><div class="wrap foot"><b>ГРУЗОДЕЛО · ГРУЗОПЕРЕВОЗКИ</b><span>Коломна · 8-999-678-51-97</span><span>© <span id="year"></span> Все права защищены</span></div></footer>
+
+<a class="mobile-call" href="tel:+79996785197" aria-label="Позвонить по номеру 8-999-678-51-97">☎ Позвонить · 8-999-678-51-97</a>
 
 <!-- Подтверждение перед звонками и внешними переходами: слайдер из предоставленного проекта -->
 <div class="human-check" id="humanCheck" aria-hidden="true">
@@ -397,6 +365,95 @@ body>*{position:relative;z-index:1}
 </div>
 
 <script>
+// Подтверждение перед звонками и внешними HTTP(S)-ссылками.
+// Ползунок — клиентский UX-барьер, а не полноценная серверная CAPTCHA.
+const humanModal = document.getElementById('humanCheck');
+const humanSlider = document.getElementById('humanSlider');
+const humanSliderInput = document.getElementById('humanSliderInput');
+const humanSliderThumb = humanSlider?.querySelector('.human-slider-thumb');
+const humanSliderLabel = document.getElementById('humanSliderLabel');
+const humanCaption = document.getElementById('humanCheckCaption');
+let pendingHumanUrl = null, humanModalOpener = null, humanVerified = false, humanActionTimer = null;
+
+const resetHumanSlider = () => {
+  humanVerified = false;
+  if (humanActionTimer) { window.clearTimeout(humanActionTimer); humanActionTimer = null; }
+  if (humanSliderInput) { humanSliderInput.value = '0'; humanSliderInput.defaultValue = '0'; }
+  if (humanSliderThumb) humanSliderThumb.style.left = '5px';
+  humanSlider?.classList.remove('is-success');
+  if (humanSliderLabel) humanSliderLabel.textContent = 'Проведите вправо';
+  if (humanCaption) humanCaption.textContent = 'Защита от автоматических переходов';
+};
+const closeHumanCheck = () => {
+  if (!humanModal) return;
+  if (humanActionTimer) { window.clearTimeout(humanActionTimer); humanActionTimer = null; }
+  humanModal.classList.remove('is-open');
+  humanModal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  pendingHumanUrl = null;
+  resetHumanSlider();
+  humanModalOpener?.focus?.();
+};
+const openHumanCheck = (url, opener) => {
+  if (!humanModal) { window.location.assign(url); return; }
+  resetHumanSlider();
+  pendingHumanUrl = url;
+  humanModalOpener = opener;
+  humanModal.classList.add('is-open');
+  humanModal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  humanSliderInput?.focus?.({preventScroll:true});
+};
+const completeHumanCheck = () => {
+  if (humanVerified || !pendingHumanUrl) return;
+  humanVerified = true;
+  humanSlider?.classList.add('is-success');
+  if (humanSliderLabel) humanSliderLabel.textContent = 'Проверка пройдена';
+  if (humanCaption) humanCaption.textContent = 'Готово! Выполняем действие…';
+  const destination = pendingHumanUrl;
+  pendingHumanUrl = null;
+  humanActionTimer = window.setTimeout(() => {
+    humanActionTimer = null;
+    humanModal?.classList.remove('is-open');
+    humanModal?.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    resetHumanSlider();
+    if (destination) window.location.assign(destination);
+  }, 420);
+};
+const updateHumanSlider = () => {
+  if (!humanSliderInput || humanVerified) return;
+  const value = Number(humanSliderInput.value);
+  const width = humanSlider?.clientWidth || 300;
+  const thumb = humanSliderThumb?.offsetWidth || 64;
+  const maxLeft = Math.max(5, width - thumb - 5);
+  if (humanSliderThumb) humanSliderThumb.style.left = `${5 + (maxLeft - 5) * value / 100}px`;
+  if (value >= 96) completeHumanCheck();
+};
+humanSliderInput?.addEventListener('input', updateHumanSlider);
+humanSliderInput?.addEventListener('change', updateHumanSlider);
+humanModal?.querySelectorAll('[data-human-close]').forEach(el => el.addEventListener('click', closeHumanCheck));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && humanModal?.classList.contains('is-open')) closeHumanCheck();
+});
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const raw = link.getAttribute('href') || '';
+  const isPhone = /^tel:/i.test(raw);
+  let isExternal = false;
+  try {
+    const parsed = new URL(raw, window.location.href);
+    isExternal = /^https?:$/.test(parsed.protocol) && parsed.origin !== window.location.origin;
+  } catch (_) {}
+  if (!isPhone && !isExternal) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openHumanCheck(link.href, link);
+}, true);
+
+
+
 'use strict';
 const menuBtn = document.getElementById('menuBtn');
 const navlinks = document.getElementById('navlinks');
