@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11130f">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Грузодело — грузоперевозки в Коломне">
+<meta property="og:title" content="Грузоперевозки в Коломне — Грузодело">
+<meta property="og:description" content="Грузоперевозки, квартирные и дачные переезды, перевозка мебели, грузчики и вывоз мусора в Коломне и ближайших городах.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Грузоперевозки в Коломне и между городами. Квартирные и дачные переезды, грузчики, вывоз мебели и демонтаж. Звоните 8-999-678-51-97.">
+<title>Грузоперевозки в Коломне — переезды, грузчики, вывоз</title>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MovingCompany",
+  "name": "Грузодело",
+  "description": "Грузоперевозки, квартирные и дачные переезды, перевозка мебели и техники, услуги грузчиков, демонтаж и вывоз старой мебели и мусора.",
+  "telephone": "+79996785197",
+  "areaServed": [
+    {"@type": "City", "name": "Коломна"},
+    {"@type": "AdministrativeArea", "name": "Московская область"}
+  ],
+  "serviceType": [
+    "Грузоперевозки",
+    "Квартирные и дачные переезды",
+    "Перевозка мебели",
+    "Перевозка бытовой техники",
+    "Услуги грузчиков",
+    "Демонтаж",
+    "Вывоз старой мебели и мусора"
+  ],
+  "availableLanguage": "Russian"
+}
+
+// Подтверждение перед звонками и внешними HTTP(S)-ссылками.
+// Ползунок — клиентский UX-барьер, а не полноценная серверная CAPTCHA.
+const humanModal = document.getElementById('humanCheck');
+const humanSlider = document.getElementById('humanSlider');
+const humanSliderInput = document.getElementById('humanSliderInput');
+const humanSliderThumb = humanSlider?.querySelector('.human-slider-thumb');
+const humanSliderLabel = document.getElementById('humanSliderLabel');
+const humanCaption = document.getElementById('humanCheckCaption');
+let pendingHumanUrl = null, humanModalOpener = null, humanVerified = false, humanActionTimer = null;
+
+const resetHumanSlider = () => {
+  humanVerified = false;
+  if (humanActionTimer) { window.clearTimeout(humanActionTimer); humanActionTimer = null; }
+  if (humanSliderInput) { humanSliderInput.value = '0'; humanSliderInput.defaultValue = '0'; }
+  if (humanSliderThumb) humanSliderThumb.style.left = '5px';
+  humanSlider?.classList.remove('is-success');
+  if (humanSliderLabel) humanSliderLabel.textContent = 'Проведите вправо';
+  if (humanCaption) humanCaption.textContent = 'Защита от автоматических переходов';
+};
+const closeHumanCheck = () => {
+  if (!humanModal) return;
+  if (humanActionTimer) { window.clearTimeout(humanActionTimer); humanActionTimer = null; }
+  humanModal.classList.remove('is-open');
+  humanModal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  pendingHumanUrl = null;
+  resetHumanSlider();
+  humanModalOpener?.focus?.();
+};
+const openHumanCheck = (url, opener) => {
+  if (!humanModal) { window.location.assign(url); return; }
+  resetHumanSlider();
+  pendingHumanUrl = url;
+  humanModalOpener = opener;
+  humanModal.classList.add('is-open');
+  humanModal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  humanSliderInput?.focus?.({preventScroll:true});
+};
+const completeHumanCheck = () => {
+  if (humanVerified || !pendingHumanUrl) return;
+  humanVerified = true;
+  humanSlider?.classList.add('is-success');
+  if (humanSliderLabel) humanSliderLabel.textContent = 'Проверка пройдена';
+  if (humanCaption) humanCaption.textContent = 'Готово! Выполняем действие…';
+  const destination = pendingHumanUrl;
+  pendingHumanUrl = null;
+  humanActionTimer = window.setTimeout(() => {
+    humanActionTimer = null;
+    humanModal?.classList.remove('is-open');
+    humanModal?.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    resetHumanSlider();
+    if (destination) window.location.assign(destination);
+  }, 420);
+};
+const updateHumanSlider = () => {
+  if (!humanSliderInput || humanVerified) return;
+  const value = Number(humanSliderInput.value);
+  const width = humanSlider?.clientWidth || 300;
+  const thumb = humanSliderThumb?.offsetWidth || 64;
+  const maxLeft = Math.max(5, width - thumb - 5);
+  if (humanSliderThumb) humanSliderThumb.style.left = `${5 + (maxLeft - 5) * value / 100}px`;
+  if (value >= 96) completeHumanCheck();
+};
+humanSliderInput?.addEventListener('input', updateHumanSlider);
+humanSliderInput?.addEventListener('change', updateHumanSlider);
+humanModal?.querySelectorAll('[data-human-close]').forEach(el => el.addEventListener('click', closeHumanCheck));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && humanModal?.classList.contains('is-open')) closeHumanCheck();
+});
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const raw = link.getAttribute('href') || '';
+  const isPhone = /^tel:/i.test(raw);
+  let isExternal = false;
+  try {
+    const parsed = new URL(raw, window.location.href);
+    isExternal = /^https?:$/.test(parsed.protocol) && parsed.origin !== window.location.origin;
+  } catch (_) {}
+  if (!isPhone && !isExternal) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openHumanCheck(link.href, link);
+}, true);
+
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10120f;--panel:#191c17;--panel2:#20241d;--lime:#b7f52a;--yellow:#ffd52e;--text:#f7f8f3;--muted:#aeb5a6;--line:#343a2e;--max:1180px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,Arial,sans-serif;line-height:1.55}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}.topline{background:#0b0d0a;border-bottom:1px solid #252a21;font-size:13px;color:var(--muted)}.topline .wrap{display:flex;justify-content:space-between;gap:15px;padding:9px 0}.topline b{color:var(--lime)}header{position:sticky;top:0;z-index:20;background:#11130fee;backdrop-filter:blur(14px);border-bottom:1px solid #282d24}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:-.7px;font-size:19px}.brand-mark{width:39px;height:39px;border-radius:12px;background:var(--lime);color:#10130b;display:grid;place-items:center;font-size:21px;font-weight:900;transform:rotate(-5deg)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px;font-weight:700}.links{display:flex;gap:25px;color:#d7dbd1;font-size:13px;font-weight:700}.links a:hover{color:var(--lime)}.nav-right{display:flex;align-items:center;gap:15px}.phone{font-weight:900;white-space:nowrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:10px;padding:14px 20px;background:var(--lime);color:#10130b;font-weight:900;cursor:pointer;transition:.2s;box-shadow:0 7px 25px #b7f52a22}.btn:hover{transform:translateY(-2px);background:#c9ff4b}.btn.outline{background:transparent;color:var(--text);border:1px solid #59604f;box-shadow:none}.btn.outline:hover{border-color:var(--lime);color:var(--lime)}.menu{display:none;background:none;color:white;border:0;font-size:25px}
+.hero{padding:54px 0 64px;overflow:hidden;background:radial-gradient(ellipse at 82% 30%,#333d1c66,transparent 42%),linear-gradient(180deg,#141711,#10120f)}.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:40px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--lime);font-weight:900;font-size:12px;letter-spacing:2px;text-transform:uppercase}.eyebrow:before{content:"";width:25px;height:2px;background:var(--lime)}h1{font-size:clamp(42px,5.3vw,72px);line-height:1.02;letter-spacing:-3px;margin:18px 0 20px;font-weight:900}h1 span{color:var(--lime)}.hero-copy{font-size:17px;color:#c4cabb;max-width:560px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 25px}.quick-points{display:flex;gap:18px;flex-wrap:wrap;color:#c5cabb;font-size:12px;font-weight:700}.quick-points span{display:flex;align-items:center;gap:7px}.tick{color:var(--lime);font-size:17px;font-weight:900}.hero-photo{position:relative;min-height:475px}.hero-photo img{width:100%;height:475px;object-fit:cover;border-radius:18px;border:1px solid #515a43;box-shadow:0 25px 80px #0009}.photo-tag{position:absolute;left:-18px;bottom:22px;background:var(--lime);color:#10130b;padding:15px 19px;border-radius:12px;font-weight:900;box-shadow:0 12px 35px #0008}.photo-tag small{display:block;font-size:10px;letter-spacing:1.5px}
+.stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#151812}.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);padding:22px 0}.stat{padding:4px 22px;border-right:1px solid var(--line)}.stat:first-child{padding-left:0}.stat:last-child{border:0}.stat strong{font-size:25px;color:var(--lime);font-weight:900;display:block}.stat span{font-size:12px;color:var(--muted);font-weight:700}
+section{padding:82px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:32px}.kicker{color:var(--lime);font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase}.section-head h2{font-size:clamp(30px,4vw,46px);letter-spacing:-1.8px;line-height:1.1;margin:10px 0 0}.section-head p{max-width:430px;color:var(--muted);font-size:14px;margin:0}.services{background:#151812}.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.service{background:var(--panel);border:1px solid #30372a;border-radius:15px;overflow:hidden;transition:.25s}.service:hover{transform:translateY(-5px);border-color:#819c4a}.service img{width:100%;height:205px;object-fit:cover;display:block}.service-body{padding:20px}.service h3{margin:0 0 8px;font-size:19px}.service p{color:var(--muted);font-size:13px;margin:0 0 17px}.service a{color:var(--lime);font-size:12px;font-weight:900}
+.benefits-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:50px;align-items:center}.benefit-photo img{width:100%;height:500px;object-fit:cover;border-radius:17px}.benefit-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:27px}.benefit{background:var(--panel);padding:18px;border:1px solid var(--line);border-radius:12px}.benefit b{display:block;margin:7px 0 4px;font-size:14px}.benefit p{margin:0;color:var(--muted);font-size:12px}.benefit .icon{font-size:22px;color:var(--lime)}
+.gallery{background:#151812}.gallery-grid{display:grid;grid-template-columns:1.2fr .8fr .8fr;grid-template-rows:220px 220px;gap:13px}.gallery-grid img{width:100%;height:100%;object-fit:cover;border-radius:13px;border:1px solid #30372a}.gallery-grid img:first-child{grid-row:span 2}
+.process-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.step{padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:13px}.step-no{color:var(--lime);font-size:12px;font-weight:900;letter-spacing:2px}.step h3{font-size:16px;margin:12px 0 6px}.step p{font-size:12px;color:var(--muted);margin:0}
+.cta{padding:0 0 82px}.cta-panel{background:linear-gradient(110deg,#b7f52a,#d6ff70);color:#11150b;border-radius:18px;padding:35px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px}.cta-panel h2{font-size:clamp(25px,3vw,37px);line-height:1.1;margin:0 0 8px;letter-spacing:-1px}.cta-panel p{margin:0;color:#35421f;font-size:14px}.cta-panel .btn{background:#11150b;color:white;box-shadow:none}
+.faq{background:#151812}.faq-list{max-width:850px}.faq-item{border-bottom:1px solid var(--line)}.faq-q{width:100%;background:none;border:0;color:var(--text);display:flex;justify-content:space-between;text-align:left;padding:21px 0;font-weight:800;cursor:pointer}.faq-q span:last-child{color:var(--lime);font-size:22px}.faq-a{display:none;color:var(--muted);font-size:13px;padding:0 35px 20px 0}.faq-item.open .faq-a{display:block}
+.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:35px}.contact-info{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:27px}.contact-info h3{font-size:23px;margin:0 0 10px}.contact-info p{color:var(--muted);font-size:13px}.contact-phone{font-size:27px;font-weight:900;color:var(--lime);display:block;margin:22px 0}.contact-line{padding:13px 0;border-top:1px solid var(--line);font-size:13px;color:#dce1d5}.form{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:27px}.form h3{margin:0 0 6px;font-size:23px}.form>p{color:var(--muted);font-size:13px;margin:0 0 20px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field.full{grid-column:1/-1}.field label{display:block;font-size:11px;color:#c4cabb;font-weight:800;margin:0 0 6px}.field input,.field select,.field textarea{width:100%;background:#10130f;border:1px solid #3b4432;color:white;border-radius:9px;padding:13px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--lime)}.field textarea{min-height:90px;resize:vertical}.form-note{font-size:10px;color:#899181;margin:12px 0 16px}.form button{width:100%}
+footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:11px}.foot{display:flex;justify-content:space-between;gap:20px;align-items:center}.foot b{color:white}
+
+
+/* Полные фотографии: сохраняем исходные пропорции и все надписи */
+.hero-photo{min-height:0;display:flex;align-items:center;justify-content:center;background:#0b0d0a;border:1px solid #39412f;border-radius:18px;padding:12px}
+.hero-photo img{width:100%;height:auto;max-height:560px;object-fit:contain;border:0;border-radius:10px;box-shadow:none}
+.photo-tag{left:18px;bottom:18px}
+.service img{height:auto;max-height:340px;object-fit:contain;background:#0b0d0a;padding:8px}
+.service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;align-items:start;gap:14px}
+.gallery-grid img{width:100%;height:auto;object-fit:contain;background:#0b0d0a;padding:7px;align-self:start}
+.gallery-grid img:first-child{grid-row:auto}
+.social-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:27px}
+.social-panel h3{font-size:23px;margin:0 0 8px}
+.social-panel>p{color:var(--muted);font-size:13px;margin:0 0 20px}
+.social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.social-tile{min-height:112px;padding:16px;border:1px solid #39412f;border-radius:12px;background:#11140f;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;color:#f7f8f3}
+.social-tile b{font-size:14px}.social-tile small{font-size:11px;color:var(--muted)}
+.social-icon{font-size:24px;color:var(--lime);font-weight:900}
+.social-tile.phone-tile{border-color:var(--lime);transition:.2s}
+.social-tile.phone-tile:hover{transform:translateY(-3px);background:#1d2416}
+@media(max-width:900px){.hero-photo{min-height:0}.hero-photo img{height:auto;max-height:520px}.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.service-grid{grid-template-columns:1fr}.service img{height:auto;max-height:none}.gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:none}.gallery-grid img:first-child{grid-column:span 2}.social-grid{grid-template-columns:1fr 1fr}.hero-photo img{height:auto}}
+\n@media(max-width:900px){.links{display:none;position:absolute;top:76px;left:0;right:0;background:#11130f;padding:22px 25px;flex-direction:column;border-bottom:1px solid var(--line)}.links.show{display:flex}.menu{display:block}.nav-right .btn{display:none}.hero-grid,.benefits-grid,.contact-grid{grid-template-columns:1fr}.hero-photo{min-height:360px}.hero-photo img{height:360px}.photo-tag{left:10px}.service-grid{grid-template-columns:repeat(2,1fr)}.process-grid{grid-template-columns:repeat(2,1fr)}.benefit-photo img{height:360px}.gallery-grid{grid-template-rows:180px 180px}}
+@media(max-width:580px){.wrap{width:min(100% - 28px,var(--max))}.topline .wrap{font-size:10px}.nav{height:66px}.links{top:66px}.brand{font-size:16px}.phone{font-size:13px}.hero{padding:42px 0}.hero-grid{gap:26px}h1{font-size:43px;letter-spacing:-2px}.hero-copy{font-size:14px}.hero-photo img{height:300px}.hero-photo{min-height:300px}.stats-grid{grid-template-columns:1fr 1fr;gap:16px}.stat{padding:4px 10px;border:0}.stat:first-child{padding-left:10px}.stat strong{font-size:22px}section{padding:60px 0}.section-head{display:block}.section-head p{margin-top:13px}.service-grid{grid-template-columns:1fr}.service img{height:220px}.benefit-list{grid-template-columns:1fr}.gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:170px 170px 170px}.gallery-grid img:first-child{grid-row:auto;grid-column:span 2}.process-grid{grid-template-columns:1fr 1fr}.cta-panel{padding:26px;display:block}.cta-panel .btn{margin-top:18px;width:100%}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.foot{display:block}.foot span{display:block;margin-top:8px}}
+
+/* Final responsive overrides */
+.hero-photo{min-height:0;display:flex;align-items:center;justify-content:center;background:#0b0d0a;border:1px solid #39412f;border-radius:18px;padding:12px}
+.hero-photo img{width:100%;height:auto;max-height:560px;object-fit:contain;border:0;border-radius:10px;box-shadow:none}
+.service img{height:auto;max-height:340px;object-fit:contain;background:#0b0d0a;padding:8px}
+.service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;align-items:start}
+.gallery-grid img{width:100%;height:auto;object-fit:contain;background:#0b0d0a;padding:7px;align-self:start}
+.gallery-grid img:first-child{grid-row:auto}
+@media(max-width:900px){.hero-photo{min-height:0}.hero-photo img{height:auto;max-height:520px}.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}}
+@media(max-width:580px){.service-grid{grid-template-columns:1fr}.service img{height:auto;max-height:none}.gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:none}.gallery-grid img:first-child{grid-column:span 2}.hero-photo img{height:auto}}
+
+/* Premium atmosphere: soft gradients, no abrupt section color changes */
+:root{--bg:#101510;--panel:#192019;--panel2:#202a20;--lime:#c0ed69;--yellow:#e8c86b;--muted:#b3bdb0;--line:#354137}
+html{background:#101510}
+body{background:
+  radial-gradient(ellipse at 12% 8%,rgba(105,139,73,.13),transparent 36%),
+  radial-gradient(ellipse at 88% 26%,rgba(183,153,76,.09),transparent 34%),
+  radial-gradient(ellipse at 48% 76%,rgba(75,111,82,.10),transparent 42%),
+  linear-gradient(145deg,#111711 0%,#151c17 42%,#111711 100%);
+  background-attachment:fixed}
+.topline{background:rgba(12,17,13,.62);border-color:rgba(181,203,160,.12)}
+header{background:rgba(17,24,18,.84);border-color:rgba(181,203,160,.14)}
+.hero{background:linear-gradient(125deg,rgba(24,34,25,.76),rgba(17,23,18,.52) 58%,rgba(38,42,27,.45))}
+.stats,.services,.gallery,.faq{background:linear-gradient(120deg,rgba(29,39,29,.54),rgba(22,31,24,.42) 48%,rgba(35,37,25,.38))}
+.service,.benefit,.step,.contact-info,.social-panel,.form{background:linear-gradient(145deg,rgba(34,46,35,.82),rgba(24,32,25,.90));border-color:rgba(177,202,157,.16)}
+.service,.benefit,.step,.contact-info,.social-panel,.form,.album-cover{box-shadow:0 18px 55px rgba(0,0,0,.15)}
+.btn{background:linear-gradient(120deg,#c7ef79,#e3d18a 52%,#c4e58a);box-shadow:0 8px 26px rgba(172,205,111,.13);transition:transform .28s ease,filter .28s ease,box-shadow .28s ease}
+.btn:hover{filter:brightness(1.06);box-shadow:0 12px 32px rgba(172,205,111,.2)}
+section{position:relative}
+section:not(.hero)::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(195,216,159,.018),transparent)}
+.gallery .section-head{position:relative}
+.album-cover{position:relative;width:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:stretch;gap:0;text-align:left;overflow:hidden;padding:0;border:1px solid rgba(192,220,157,.23);border-radius:24px;color:var(--text);cursor:pointer;background:linear-gradient(125deg,rgba(37,53,39,.94),rgba(23,33,26,.98) 55%,rgba(50,49,31,.88));box-shadow:0 28px 80px rgba(0,0,0,.26);transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+.album-cover:hover{transform:translateY(-5px);border-color:rgba(202,230,151,.56);box-shadow:0 34px 90px rgba(0,0,0,.34)}
+.album-cover-image{display:flex;align-items:center;justify-content:center;min-height:290px;padding:18px;background:linear-gradient(145deg,rgba(7,12,8,.65),rgba(36,48,36,.5))}
+.album-cover-image img{display:block;width:100%;height:auto;max-height:430px;object-fit:contain;border-radius:12px}
+.album-cover-copy{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(25px,5vw,62px);gap:14px}
+.album-eyebrow{font-size:10px;font-weight:900;letter-spacing:2px;color:#d0e7a6}
+.album-cover-copy strong{font-size:clamp(27px,4vw,46px);line-height:1.08;letter-spacing:-1.6px;max-width:460px}
+.album-cover-copy>span:nth-child(3){font-size:14px;color:#c0cabb}
+.album-open-label{margin-top:12px;padding:12px 17px;border-radius:999px;background:linear-gradient(110deg,#c5e98a,#e2d18a);color:#172016;font-size:12px;font-weight:900}
+.album-open-label b{padding-left:12px;font-size:16px}
+.album-cover-glow{position:absolute;width:380px;height:380px;right:-140px;bottom:-220px;border-radius:50%;background:radial-gradient(circle,rgba(198,218,122,.16),transparent 68%);pointer-events:none}
+.album-modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(5,9,6,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.album-modal.open{display:flex;animation:albumFade .24s ease both}
+@keyframes albumFade{from{opacity:0}to{opacity:1}}
+.album-dialog{width:min(1120px,100%);max-height:min(92vh,980px);overflow:auto;padding:clamp(18px,3vw,34px);border:1px solid rgba(197,220,168,.22);border-radius:22px;background:linear-gradient(145deg,#202b22,#151e18 60%,#24271d);box-shadow:0 35px 100px rgba(0,0,0,.48)}
+.album-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:24px}
+.album-modal-head h2{font-size:clamp(25px,4vw,38px);letter-spacing:-1px;margin:8px 0}
+.album-modal-head p{margin:0;color:#b9c3b4;font-size:13px}
+.album-close{flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(197,220,168,.22);border-radius:50%;background:rgba(255,255,255,.05);color:white;font-size:29px;line-height:1;cursor:pointer;transition:background .2s,transform .2s}
+.album-close:hover{background:rgba(198,222,147,.18);transform:rotate(90deg)}
+.album-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.album-item{min-width:0;margin:0;padding:10px;border:1px solid rgba(197,220,168,.16);border-radius:16px;background:rgba(8,13,9,.48);overflow:hidden}
+.album-item img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;border-radius:9px;background:#0d130e}
+.album-item figcaption{display:flex;flex-direction:column;gap:3px;padding:12px 5px 5px}
+.album-item figcaption b{font-size:14px;color:#f2f5eb}
+.album-item figcaption span{font-size:11px;color:#aeb9a8}
+.album-item-added{grid-column:1/-1;max-width:560px;width:100%;justify-self:center}
+.album-item-added img{max-height:540px}
+body.album-open{overflow:hidden}
+@media(max-width:720px){.album-cover{grid-template-columns:1fr}.album-cover-image{min-height:0;padding:12px}.album-cover-image img{max-height:300px}.album-cover-copy{padding:24px}.album-grid{grid-template-columns:1fr}.album-item-added{grid-column:auto}.album-dialog{padding:16px;border-radius:17px}.album-modal{padding:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Hero: portrait artwork keeps its native 853:1280 proportions, no crop */
+.hero-photo{
+  width:min(100%,410px);justify-self:center;align-self:center;
+  min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  gap:0;padding:8px;border-radius:20px;overflow:hidden;
+  background:linear-gradient(145deg,rgba(8,13,9,.96),rgba(22,31,22,.94));
+  border:1px solid rgba(195,218,165,.24);
+  box-shadow:0 24px 70px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.035)
+}
+.hero-photo img{
+  display:block;width:100%;height:auto;max-height:none;aspect-ratio:853/1280;
+  object-fit:contain;object-position:center;border:0;border-radius:12px;box-shadow:none
+}
+.hero-photo .photo-tag{
+  position:static;left:auto;bottom:auto;margin:8px 0 0;padding:13px 16px;
+  border-radius:12px;background:linear-gradient(110deg,#c7ee7a,#d9d28a);
+  color:#182015;box-shadow:none
+}
+@media(max-width:900px){.hero-photo{width:min(100%,390px);min-height:0}.hero-photo img{height:auto;max-height:none}}
+@media(max-width:580px){.hero-photo{width:min(100%,360px);min-height:0;padding:7px}.hero-photo img{height:auto}}
+
+
+/* Very subtle transport-themed background texture */
+body{position:relative;isolation:isolate}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.16;
+  background-image:
+    radial-gradient(ellipse at 18% 22%,rgba(177,211,125,.13),transparent 30%),
+    radial-gradient(ellipse at 82% 68%,rgba(205,181,105,.10),transparent 32%),
+    repeating-linear-gradient(133deg,transparent 0 78px,rgba(194,216,169,.025) 79px,transparent 80px 156px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='420' viewBox='0 0 760 420' fill='none'%3E%3Cg stroke='%23c8dfa9' stroke-width='2'%3E%3Cpath d='M25 350C150 300 180 170 320 190S510 310 735 65' stroke-opacity='.22' stroke-dasharray='8 13'/%3E%3Cpath d='M55 385C190 325 215 210 345 225S550 330 720 120' stroke-opacity='.12'/%3E%3Crect x='300' y='110' width='250' height='125' rx='18' stroke-opacity='.20'/%3E%3Cpath d='M550 150h82l55 58v27H550zM580 150v56h90M330 235a30 30 0 1 0 60 0a30 30 0 1 0-60 0M555 235a30 30 0 1 0 60 0a30 30 0 1 0-60 0' stroke-opacity='.20'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:no-repeat,no-repeat,repeat, no-repeat;
+  background-position:center,center,center,82% 58%;
+  background-size:auto,auto,auto, min(70vw,760px) auto
+}
+body>*{position:relative;z-index:1}
+.human-check,.album-modal{z-index:10000}
+
+
+/* Anti-bot slider: adapted from the user-provided reference project */
+.human-check{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px}
+.human-check.is-open{display:flex}
+.human-check-backdrop{position:absolute;inset:0;background:rgba(5,10,6,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.human-check-dialog{position:relative;width:min(100%,540px);padding:clamp(26px,6vw,46px);border:1px solid rgba(192,220,157,.34);border-radius:25px;background:linear-gradient(145deg,#263329,#18221a 68%,#303222);color:#f5f7ef;box-shadow:0 28px 90px rgba(0,0,0,.48);text-align:center;animation:human-dialog-in .22s ease-out}
+.human-check-close{position:absolute;right:14px;top:12px;width:38px;height:38px;border:1px solid rgba(205,225,182,.18);border-radius:50%;background:rgba(255,255,255,.06);color:#f5f7ef;font-size:27px;cursor:pointer}
+.human-check-mark{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 13px;border-radius:15px;background:linear-gradient(145deg,#c7ee7a,#d9d28a);color:#182015;font-size:25px;font-weight:900}
+.human-check-eyebrow{margin:0 0 8px;color:#c7e68f;font-size:10px;font-weight:900;letter-spacing:.18em}
+.human-check-dialog h2{margin:0;color:#f5f7ef;font-size:clamp(25px,5vw,34px);line-height:1.15;font-weight:900}
+.human-check-description{max-width:420px;margin:15px auto 25px;color:#c1cbbd;font-size:14px;line-height:1.6}
+.human-slider{position:relative;height:74px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(198,222,166,.25);border-radius:999px;background:#dbe4d5;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.human-slider-track-label{position:absolute;left:0;right:0;text-align:center;color:#43523d;font-size:15px;font-weight:800;pointer-events:none}
+.human-slider input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:grab;z-index:3;touch-action:pan-y}
+.human-slider input:active{cursor:grabbing}
+.human-slider-thumb{position:absolute;left:5px;top:5px;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#c4eb78,#a7d85c);color:#172015;font-size:28px;box-shadow:0 5px 16px rgba(20,45,17,.24);pointer-events:none;transition:left .08s linear,background .2s}
+.human-slider.is-success{background:#e2efda;border-color:#a9d8a0}
+.human-slider.is-success .human-slider-thumb{background:linear-gradient(145deg,#8ccf79,#62a95d)}
+.human-slider.is-success .human-slider-track-label{color:#176b3e}
+.human-check-caption{min-height:20px;margin:17px 0 0;color:#aab8a3;font-size:12px}
+@keyframes human-dialog-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.human-check{padding:12px}.human-check-dialog{padding:34px 20px 27px;border-radius:22px}.human-slider{height:68px}.human-slider-thumb{width:56px;height:56px}.human-check-description{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.human-check-dialog{animation:none}.human-slider-thumb{transition:none}}
+
+</style>
+</head>
+<body>
+<div class="topline"><div class="wrap"><span><b>КОЛОМНА</b> · ВОСКРЕСЕНСК · БЛИЖАЙШИЕ ГОРОДА</span><span>Работаем по предварительной договорённости</span></div></div>
+<header><div class="wrap nav">
+<a class="brand" href="#top"><span class="brand-mark">↗</span><span>ГРУЗО<span style="color:var(--lime)">ДЕЛО</span><small>ПЕРЕВОЗКИ · ПЕРЕЕЗДЫ</small></span></a>
+<nav class="links" id="navlinks"><a href="#services">Услуги</a><a href="#about">О нас</a><a href="#work">Наши работы</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a></nav>
+<div class="nav-right"><a class="phone" href="tel:+79996785197">8-999-678-51-97</a><a class="btn" href="#contacts">Заказать звонок</a><button class="menu" id="menuBtn" aria-label="Открыть меню" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="top">
+<section class="hero"><div class="wrap hero-grid">
+<div><div class="eyebrow">Грузоперевозки в Коломне</div><h1>ПЕРЕВЕЗЁМ.<br><span>РАЗГРУЗИМ.</span><br>ПОМОЖЕМ.</h1>
+<p class="hero-copy">Грузоперевозки по Коломне и межгороду. Квартирные и дачные переезды, перевозка мебели, техники и личных вещей. Поможем с погрузкой и разгрузкой.</p>
+<div class="hero-actions"><a class="btn" href="tel:+79996785197">☎ Позвонить: 8-999-678-51-97</a><a class="btn outline" href="#contacts">Связаться с нами →</a></div>
+<div class="quick-points"><span><b class="tick">✓</b> Аккуратная погрузка</span><span><b class="tick">✓</b> Город и межгород</span><span><b class="tick">✓</b> По договорённости</span></div></div>
+<div class="hero-photo"><img src="assets/winter-truck.jpg" alt="Грузовой автомобиль для перевозок"><div class="photo-tag"><small>ВАШ ГРУЗ — НАША ЗАБОТА</small>Перевозки без лишних хлопот</div></div>
+</div></section>
+<div class="stats"><div class="wrap stats-grid"><div class="stat"><strong>Коломна</strong><span>Основной город работы</span></div><div class="stat"><strong>Город</strong><span>И междугородние направления</span></div><div class="stat"><strong>Помощь</strong><span>Погрузка и разгрузка по запросу</span></div><div class="stat"><strong>Коломна</strong><span>Местная подача транспорта</span></div></div></div>
+<section class="services" id="services"><div class="wrap"><div class="section-head"><div><div class="kicker">Что мы делаем</div><h2>Услуги для ваших задач</h2></div><p>Можно заказать только автомобиль или комплексную помощь с переносом, погрузкой и разгрузкой вещей.</p></div>
+<div class="service-grid">
+<article class="service"><img src="assets/moving.webp" alt="Переезд квартиры"><div class="service-body"><h3>Квартирные и дачные переезды</h3><p>Перевезём мебель, коробки, бытовую технику и личные вещи.</p><a href="#contacts">ОБСУДИТЬ ПЕРЕЕЗД →</a></div></article>
+<article class="service"><img src="assets/cargo-boxes.webp" alt="Перевозка коробок и вещей"><div class="service-body"><h3>Грузоперевозки</h3><p>Доставка грузов по Коломне, области и в другие города.</p><a href="#contacts">ЗАКАЗАТЬ ПЕРЕВОЗКУ →</a></div></article>
+<article class="service"><img src="assets/furniture-wrapped.webp" alt="Упакованная мебель"><div class="service-body"><h3>Перевозка мебели</h3><p>Бережно разместим и зафиксируем мебель и крупные предметы.</p><a href="#contacts">УЗНАТЬ ПОДРОБНОСТИ →</a></div></article>
+<article class="service"><img src="assets/moving-team.webp" alt="Грузчики переносят вещи"><div class="service-body"><h3>Услуги грузчиков</h3><p>Помощь с переносом, погрузкой и разгрузкой вещей и мебели.</p><a href="#contacts">НУЖНЫ ГРУЗЧИКИ →</a></div></article>
+<article class="service"><img src="assets/dismantling.webp" alt="Демонтаж и вынос"><div class="service-body"><h3>Демонтаж и вынос</h3><p>Помощь с разборкой мебели, перегородок и выносом материалов.</p><a href="#contacts">ОБСУДИТЬ РАБОТЫ →</a></div></article>
+<article class="service"><img src="assets/junk-removal.webp" alt="Вывоз старой мебели и хлама"><div class="service-body"><h3>Вывоз мебели и хлама</h3><p>Вывоз старой мебели, ненужных вещей и мусора после ремонта.</p><a href="#contacts">ЗАКАЗАТЬ ВЫВОЗ →</a></div></article>
+<article class="service"><img src="assets/equipment.webp" alt="Перевозка техники и оборудования"><div class="service-body"><h3>Перевозка техники</h3><p>Перевозка оборудования, мототехники и нестандартных грузов — по согласованию.</p><a href="#contacts">РАССЧИТАТЬ →</a></div></article>
+</div></div></section>
+<section id="about"><div class="wrap benefits-grid"><div class="benefit-photo"><img src="assets/team.webp" alt="Грузчики выполняют погрузку коробок"></div><div><div class="kicker">Почему удобно работать с нами</div><h2 style="font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-1.5px;margin:10px 0">Переезд — это проще, когда есть кому помочь</h2><p style="color:var(--muted);font-size:14px">Подстроимся под задачу: от перевозки нескольких вещей до комплексного переезда. Детали и стоимость согласуем до начала работ.</p><div class="benefit-list">
+<div class="benefit"><div class="icon">✓</div><b>Понятная договорённость</b><p>Обсуждаем объём и условия заранее.</p></div>
+<div class="benefit"><div class="icon">↗</div><b>Город и межгород</b><p>Маршрут согласуем при обращении.</p></div>
+<div class="benefit"><div class="icon">▣</div><b>Помощь с грузом</b><p>Погрузка и разгрузка по запросу.</p></div>
+<div class="benefit"><div class="icon">◷</div><b>Удобное время</b><p>Подберём время по предварительной договорённости.</p></div>
+</div></div></div></section>
+<section class="gallery" id="work">
+  <div class="wrap">
+    <div class="section-head">
+      <div><div class="kicker">Фото и направления</div><h2>Работаем с разными грузами</h2></div>
+      <p>Откройте альбом — внутри собраны основные направления и реальные фотографии перевозок.</p>
+    </div>
+    <button class="album-cover" id="openAlbum" type="button" aria-haspopup="dialog" aria-controls="workAlbum">
+      <span class="album-cover-image"><img src="assets/warehouse-boxes.webp" alt="Коробки и подготовленные к перевозке грузы" loading="lazy"></span>
+      <span class="album-cover-copy">
+        <span class="album-eyebrow">ФОТОАЛЬБОМ · 5 ФОТО</span>
+        <strong>Работаем с разными грузами</strong>
+        <span>Грузоперевозки · Переезды · Вывоз</span>
+        <span class="album-open-label">Открыть альбом <b>↗</b></span>
+      </span>
+      <span class="album-cover-glow" aria-hidden="true"></span>
+    </button>
+  </div>
+</section>
+<div class="album-modal" id="workAlbum" role="dialog" aria-modal="true" aria-labelledby="albumTitle" aria-hidden="true">
+  <div class="album-dialog">
+    <div class="album-modal-head">
+      <div><div class="kicker">ФОТОАЛЬБОМ</div><h2 id="albumTitle">Наши услуги и перевозки</h2><p>Фотографии показаны целиком — без обрезки надписей и важных деталей.</p></div>
+      <button class="album-close" id="closeAlbum" type="button" aria-label="Закрыть альбом">×</button>
+    </div>
+    <div class="album-grid">
+      <figure class="album-item"><img src="assets/cargo-boxes.webp" alt="Грузоперевозки — город и междугородние направления" loading="lazy"><figcaption><b>Грузоперевозки</b><span>Город и междугородние направления</span></figcaption></figure>
+      <figure class="album-item"><img src="assets/moving.webp" alt="Переезды — квартиры, дома и офисы" loading="lazy"><figcaption><b>Переезды</b><span>Квартиры, дома и офисы</span></figcaption></figure>
+      <figure class="album-item"><img src="assets/careful-loading.jpg" alt="Цена известна заранее" loading="lazy"><figcaption><b>Цена известна заранее</b><span>Условия согласуем до начала работ</span></figcaption></figure>
+      <figure class="album-item"><img src="assets/junk-removal.webp" alt="Вывоз мусора, мебели и хлама" loading="lazy"><figcaption><b>Вывоз мусора</b><span>Мебель, ненужные вещи и хлам</span></figcaption></figure>
+      <figure class="album-item album-item-added"><img src="assets/warehouse-boxes.webp" alt="Фотография коробок на складе, добавленная заказчиком" loading="lazy"><figcaption><b>Подготовленные грузы</b><span>Дополнительная фотография из ваших материалов</span></figcaption></figure>
+    </div>
+  </div>
+</div>
+<section><div class="wrap"><div class="section-head"><div><div class="kicker">Всего несколько шагов</div><h2>Как заказать перевозку</h2></div><p>Расскажите, что и откуда нужно перевезти — обсудим условия и время.</p></div><div class="process-grid">
+<div class="step"><div class="step-no">ШАГ 01</div><h3>Звоните или оставляете заявку</h3><p>Сообщите, какая помощь вам нужна.</p></div>
+<div class="step"><div class="step-no">ШАГ 02</div><h3>Обсуждаем детали</h3><p>Адреса, дату, объём и дополнительные услуги.</p></div>
+<div class="step"><div class="step-no">ШАГ 03</div><h3>Обсуждаем стоимость</h3><p>Уточняем условия до начала перевозки.</p></div>
+<div class="step"><div class="step-no">ШАГ 04</div><h3>Выполняем заказ</h3><p>Приезжаем в согласованное время и перевозим груз.</p></div>
+</div></div></section>
+<div class="cta"><div class="wrap"><div class="cta-panel"><div><h2>Нужно что-то перевезти?</h2><p>Позвоните — обсудим маршрут, объём и подходящее время.</p></div><a class="btn" href="tel:+79996785197">☎ 8-999-678-51-97</a></div></div></div>
+<section class="faq" id="faq"><div class="wrap"><div class="section-head"><div><div class="kicker">Ответы на вопросы</div><h2>Часто спрашивают</h2></div></div><div class="faq-list">
+<div class="faq-item"><button class="faq-q">В какие города вы ездите?<span>+</span></button><div class="faq-a">Работаем по Коломне и рассматриваем междугородние перевозки. Направление и возможность поездки уточняйте по телефону.</div></div>
+<div class="faq-item"><button class="faq-q">Можно заказать только машину без грузчиков?<span>+</span></button><div class="faq-a">Да, состав заказа обсуждается индивидуально. Сообщите, нужна ли помощь с погрузкой и разгрузкой.</div></div>
+<div class="faq-item"><button class="faq-q">От чего зависит стоимость?<span>+</span></button><div class="faq-a">На цену влияют маршрут, объём и характер груза, этажность, необходимость грузчиков и дополнительные работы. Стоимость согласуем перед заказом.</div></div>
+<div class="faq-item"><button class="faq-q">Можно перевезти крупную технику или мебель?<span>+</span></button><div class="faq-a">Да, такие заказы можно обсудить отдельно. Лучше заранее описать габариты и особенности груза.</div></div>
+</div></div></section>
+<section id="contacts"><div class="wrap"><div class="section-head"><div><div class="kicker">Связаться с нами</div><h2>Свяжитесь с нами удобным способом</h2></div><p>Позвоните по телефону. Ссылки на мессенджеры подключим, когда вы предоставите адреса аккаунтов.</p></div>
+<div class="contact-grid"><div class="contact-info"><h3>Грузоперевозки в Коломне</h3><p>Переезды, перевозка мебели и техники, помощь грузчиков, вывоз и демонтаж.</p><a class="contact-phone" href="tel:+79996785197">☎ 8-999-678-51-97</a><div class="contact-line">📍 Коломна и ближайшие города</div><div class="contact-line">🕒 Время заказа — по предварительной договорённости</div><div class="contact-line">Нажмите на номер, чтобы позвонить</div></div><div class="social-panel"><h3>Свяжитесь с нами удобным способом</h3><p>Телефон доступен для звонка. Иконки мессенджеров подготовлены — добавим ссылки после получения адресов аккаунтов.</p><div class="social-grid"><a class="social-tile phone-tile" href="tel:+79996785197"><span class="social-icon">☎</span><b>Телефон</b><small>Позвонить</small></a><div class="social-tile"><span class="social-icon">➤</span><b>Telegram</b><small>Ссылка будет добавлена</small></div><div class="social-tile"><span class="social-icon">◉</span><b>WhatsApp</b><small>Ссылка будет добавлена</small></div><div class="social-tile"><span class="social-icon">M</span><b>MAX</b><small>Ссылка будет добавлена</small></div><div class="social-tile"><span class="social-icon">◎</span><b>Instagram</b><small>Ссылка будет добавлена</small></div></div></div></div></div></div></section>
+</main>
+<footer><div class="wrap foot"><b>ГРУЗОДЕЛО · ГРУЗОПЕРЕВОЗКИ</b><span>Коломна · 8-999-678-51-97</span><span>© <span id="year"></span> Все права защищены</span></div></footer>
+
+<!-- Подтверждение перед звонками и внешними переходами: слайдер из предоставленного проекта -->
+<div class="human-check" id="humanCheck" aria-hidden="true">
+  <div class="human-check-backdrop" data-human-close></div>
+  <section class="human-check-dialog" role="dialog" aria-modal="true" aria-labelledby="humanCheckTitle" aria-describedby="humanCheckDescription">
+    <button class="human-check-close" type="button" aria-label="Закрыть окно" data-human-close>×</button>
+    <div class="human-check-mark" aria-hidden="true">✓</div>
+    <p class="human-check-eyebrow">БЕЗОПАСНОСТЬ</p>
+    <h2 id="humanCheckTitle">Подтвердите действие</h2>
+    <p id="humanCheckDescription" class="human-check-description">Перед звонком или переходом по внешней ссылке подтвердите, что вы человек.</p>
+    <div class="human-slider" id="humanSlider">
+      <span class="human-slider-track-label" id="humanSliderLabel">Проведите вправо</span>
+      <input id="humanSliderInput" type="range" min="0" max="100" value="0" aria-label="Передвиньте ползунок вправо для подтверждения">
+      <span class="human-slider-thumb" aria-hidden="true">➜</span>
+    </div>
+    <p class="human-check-caption" id="humanCheckCaption" aria-live="polite">Защита от автоматических переходов</p>
+  </section>
+</div>
+
+<script>
+'use strict';
+const menuBtn = document.getElementById('menuBtn');
+const navlinks = document.getElementById('navlinks');
+if (menuBtn && navlinks) {
+  menuBtn.addEventListener('click', () => {
+    const opened = navlinks.classList.toggle('show');
+    menuBtn.setAttribute('aria-expanded', String(opened));
+  });
+  navlinks.querySelectorAll('a').forEach(link =>
+    link.addEventListener('click', () => {
+      navlinks.classList.remove('show');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    })
+  );
+}
+document.querySelectorAll('.faq-q').forEach(button => {
+  button.setAttribute('aria-expanded', 'false');
+  button.addEventListener('click', () => {
+    const item = button.parentElement;
+    const opened = item.classList.toggle('open');
+    button.setAttribute('aria-expanded', String(opened));
+    const mark = button.querySelector('span');
+    if (mark) mark.textContent = opened ? '−' : '+';
+  });
+});
+const year = document.getElementById('year');
+if (year) year.textContent = new Date().getFullYear();
+
+const album=document.getElementById('workAlbum');
+const openAlbum=document.getElementById('openAlbum');
+const closeAlbum=document.getElementById('closeAlbum');
+function showAlbum(){album.classList.add('open');album.setAttribute('aria-hidden','false');document.body.classList.add('album-open');closeAlbum.focus();}
+function hideAlbum(){album.classList.remove('open');album.setAttribute('aria-hidden','true');document.body.classList.remove('album-open');openAlbum.focus();}
+openAlbum.addEventListener('click',showAlbum);
+closeAlbum.addEventListener('click',hideAlbum);
+album.addEventListener('click',e=>{if(e.target===album)hideAlbum();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&album.classList.contains('open'))hideAlbum();});
+
+</script>
+</body></html>
