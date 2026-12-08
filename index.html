@@ -141,7 +141,21 @@ section:not(.hero)::before{content:"";position:absolute;inset:0;pointer-events:n
 .album-item-added{grid-column:1/-1;max-width:560px;width:100%;justify-self:center}
 .album-item-added img{max-height:540px}
 body.album-open{overflow:hidden}
-@media(max-width:720px){.album-cover{grid-template-columns:1fr}.album-cover-image{min-height:0;padding:12px}.album-cover-image img{max-height:300px}.album-cover-copy{padding:24px}.album-grid{grid-template-columns:1fr}.album-item-added{grid-column:auto}.album-dialog{padding:16px;border-radius:17px}.album-modal{padding:10px}}
+@media(max-width:720px){
+  .hero-grid{grid-template-columns:1fr!important;gap:22px!important}
+  .hero-grid>div:first-child{min-width:0}
+  .hero-photo{width:min(100%,420px);min-height:0;margin-inline:auto}
+  .hero-photo img{width:100%;height:auto;max-height:none;object-fit:contain}
+  .photo-tag{right:14px;left:14px;bottom:14px;max-width:none}
+  .quick-points{display:grid;grid-template-columns:1fr;gap:12px}
+}
+@media(max-width:420px){
+  .stats-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .stat{min-width:0}
+  .stat strong{font-size:clamp(16px,5vw,20px)}
+  .stat span{font-size:11px}
+  .hero-actions .btn{font-size:15px;padding:13px 15px}
+}@media(max-width:720px){.album-cover{grid-template-columns:1fr}.album-cover-image{min-height:0;padding:12px}.album-cover-image img{max-height:300px}.album-cover-copy{padding:24px}.album-grid{grid-template-columns:1fr}.album-item-added{grid-column:auto}.album-dialog{padding:16px;border-radius:17px}.album-modal{padding:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 
@@ -277,7 +291,7 @@ button,a,.btn{touch-action:manipulation}
 <div class="quick-points"><span><b class="tick">✓</b> Аккуратная погрузка</span><span><b class="tick">✓</b> Коломна и Воскресенск</span><span><b class="tick">✓</b> По договорённости</span></div></div>
 <div class="hero-photo"><img src="assets/winter-truck.jpg" alt="Грузовой автомобиль для перевозок"><div class="photo-tag"><small>ВАШ ГРУЗ — НАША ЗАБОТА</small>Перевозки без лишних хлопот</div></div>
 </div></section>
-<div class="stats"><div class="wrap stats-grid"><div class="stat"><strong>Коломна</strong><span>Основной город работы</span></div><div class="stat"><strong>Город</strong><span>Воскресенск и окрестности</span></div><div class="stat"><strong>Помощь</strong><span>Погрузка и разгрузка по запросу</span></div><div class="stat"><strong>Коломна</strong><span>Местная подача транспорта</span></div></div></div>
+<div class="stats"><div class="wrap stats-grid"><div class="stat"><strong>Коломна</strong><span>Основной город работы</span></div><div class="stat"><strong>Воскресенск</strong><span>Второй город работы</span></div><div class="stat"><strong>Помощь</strong><span>Погрузка и разгрузка по запросу</span></div><div class="stat"><strong>Коломна</strong><span>Местная подача транспорта</span></div></div></div>
 <section class="services" id="services"><div class="wrap"><div class="section-head"><div><div class="kicker">Что мы делаем</div><h2>Услуги для ваших задач</h2></div><p>Можно заказать только автомобиль или комплексную помощь с переносом, погрузкой и разгрузкой вещей.</p></div>
 <div class="service-grid">
 <article class="service"><img src="assets/moving.webp" alt="Переезд квартиры"><div class="service-body"><h3>Квартирные и дачные переезды</h3><p>Перевезём мебель, коробки, бытовую технику и личные вещи.</p><a href="#contacts">ОБСУДИТЬ ПЕРЕЕЗД →</a></div></article>
