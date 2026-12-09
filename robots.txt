@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-# После покупки домена добавьте строку Sitemap: https://ВАШ-ДОМЕН.ru/sitemap.xml
+Sitemap: https://kamui-sshut.github.io/kolomna-gruzoperevozka/sitemap.xml
