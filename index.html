@@ -280,12 +280,13 @@ button,a,.btn{touch-action:manipulation}
 }
 @media(max-width:380px){.phone{display:none}.process-grid{grid-template-columns:1fr}.social-tile{min-height:88px}.stat strong{font-size:16px}}
 
-.hero-photo{display:grid;gap:10px;min-width:0}
-.hero-main-photo{position:relative;min-width:0}
-.hero-main-photo>img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;border-radius:12px}
-.hero-extra-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.hero-extra-photos img{display:block;width:100%;height:128px;object-fit:cover;object-position:50% 72%;border-radius:11px;border:1px solid rgba(192,220,157,.18);background:#101510}
-@media(max-width:720px){.hero-extra-photos img{height:104px}}
+.hero-photo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(130px,.7fr);grid-template-rows:repeat(2,minmax(130px,1fr));gap:10px;min-width:0}
+.hero-main-photo{position:relative;min-width:0;grid-row:1 / 3}
+.hero-main-photo>img{display:block;width:100%;height:100%;min-height:300px;max-height:560px;object-fit:cover;border-radius:12px}
+.hero-extra-photos{display:contents}
+.hero-extra-photos img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;border-radius:11px;border:1px solid rgba(192,220,157,.18);background:#101510}
+@media(max-width:900px){.hero-photo{grid-template-columns:minmax(0,1.1fr) minmax(120px,.9fr);grid-template-rows:repeat(2,minmax(120px,1fr))}.hero-main-photo>img{min-height:260px}}
+@media(max-width:720px){.hero-photo{grid-template-columns:1fr;grid-template-rows:auto;gap:10px}.hero-main-photo{grid-row:auto}.hero-main-photo>img{height:auto;min-height:0;max-height:none;object-fit:contain}.hero-extra-photos{display:grid;grid-template-columns:1fr;gap:10px}.hero-extra-photos img{height:auto;min-height:0;aspect-ratio:16/9;object-fit:cover}}
 </style>
 </head>
 <body>
@@ -301,7 +302,7 @@ button,a,.btn{touch-action:manipulation}
 <p class="hero-copy">Грузоперевозки в Коломне и Воскресенске. Квартирные и дачные переезды, перевозка мебели, техники и личных вещей. Поможем с погрузкой и разгрузкой.</p>
 <div class="hero-actions"><a class="btn" href="tel:+79996785197">☎ Позвонить: 8-999-678-51-97</a><a class="btn outline" href="#contacts">Связаться с нами →</a></div>
 <div class="quick-points"><span><b class="tick">✓</b> Аккуратная погрузка</span><span><b class="tick">✓</b> Коломна и Воскресенск</span><span><b class="tick">✓</b> По договорённости</span></div></div>
-<div class="hero-photo"><div class="hero-main-photo"><img src="assets/winter-truck.jpg" alt="Грузоперевозки в Коломне и Воскресенске — автомобиль для перевозки мебели и вещей" fetchpriority="high" decoding="async"><div class="photo-tag"><small>ВАШ ГРУЗ — НАША ЗАБОТА</small>Перевозки без лишних хлопот</div></div><div class="hero-extra-photos" aria-label="Ещё фотографии машины"><img src="assets/winter-truck-warehouse.webp" alt="Грузовой автомобиль у склада" loading="lazy"><img src="assets/winter-truck-city.jpg" alt="Грузовой автомобиль на городской улице" loading="lazy"></div></div>
+<div class="hero-photo"><div class="hero-main-photo"><img src="assets/winter-truck.jpg" alt="Грузоперевозки в Коломне и Воскресенске — автомобиль для перевозки мебели и вещей" fetchpriority="high" decoding="async"><div class="photo-tag"><small>ВАШ ГРУЗ — НАША ЗАБОТА</small>Перевозки без лишних хлопот</div></div><div class="hero-extra-photos" aria-label="Ещё фотографии машины"><img src="assets/movers-boxes.jpg" alt="Грузчики переносят коробки в автомобиль" loading="lazy" decoding="async"><img src="assets/loading-furniture.jpg" alt="Погрузка мебели в грузовой автомобиль" loading="lazy" decoding="async"></div></div>
 </div></section>
 <div class="stats"><div class="wrap stats-grid"><div class="stat"><strong>Коломна</strong><span>Основной город работы</span></div><div class="stat"><strong>Воскресенск</strong><span>Второй город работы</span></div><div class="stat"><strong>Помощь</strong><span>Погрузка и разгрузка по запросу</span></div><div class="stat"><strong>Коломна</strong><span>Местная подача транспорта</span></div></div></div>
 <section class="services" id="services"><div class="wrap"><div class="section-head"><div><div class="kicker">Что мы делаем</div><h2>Услуги для ваших задач</h2></div><p>Можно заказать только автомобиль или комплексную помощь с переносом, погрузкой и разгрузкой вещей.</p></div>
