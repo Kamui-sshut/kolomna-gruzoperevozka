@@ -331,6 +331,19 @@ body::before{opacity:.08}
   .service{background:#222a22}
 }
 
+
+/* Mobile dropdown must stay above page sections (the body texture rule creates sibling stacking layers) */
+header{position:sticky;top:0;z-index:1000}
+@media(max-width:900px){
+  header{z-index:1000}
+  .links{z-index:1001;background:#182119;border:1px solid rgba(192,220,157,.28);border-top:0;border-radius:0 0 16px 16px;box-shadow:0 22px 50px rgba(0,0,0,.62)}
+  .links.show{display:flex}
+  .links a{min-height:52px;padding:0 8px;border-bottom:1px solid rgba(192,220,157,.13);color:#f4f7ed;font-size:16px;font-weight:800}
+  .links a:last-child{border-bottom:0}
+  .links a:active{color:var(--lime);background:rgba(183,245,42,.08)}
+  .menu[aria-expanded="true"]{color:var(--lime);border-color:rgba(183,245,42,.65)}
+}
+
 </style>
 </head>
 <body>
