@@ -344,6 +344,36 @@ header{position:sticky;top:0;z-index:1000}
   .menu[aria-expanded="true"]{color:var(--lime);border-color:rgba(183,245,42,.65)}
 }
 
+
+/* Brighter palette on phones */
+@media(max-width:720px){
+  :root{--bg:#edf2e8;--panel:#fff;--panel2:#f7faef;--lime:#77a928;--text:#1b2419;--muted:#586453;--line:#d5dfce}
+  body{background:#edf2e8;color:#1b2419}
+  body::before{opacity:.035}
+  .topline{background:#f7faf3;color:#56624f;border-color:#dbe4d4}
+  .topline b{color:#5d8d1d}
+  header{background:rgba(249,251,246,.97);border-color:#d5dfce;backdrop-filter:blur(14px)}
+  .brand,.phone{color:#1b2419}
+  .brand small{color:#65715f}
+  .menu{color:#263321;border-color:rgba(91,126,53,.28);background:#f0f5e9}
+  .links{background:#f8fbf4;border-color:#d2dfc8;box-shadow:0 22px 50px rgba(37,54,30,.2)}
+  .links a{color:#20291d;border-color:#e0e8d9}
+  .hero{background:radial-gradient(ellipse at 82% 25%,rgba(171,205,120,.22),transparent 44%),linear-gradient(180deg,#f5f8f0,#edf2e8)}
+  .hero-copy,.quick-points{color:#53604e}
+  .stats,.services,.gallery,.faq{background:#e8efe2}
+  .services{background:#e8efe2}
+  .service,.benefit,.step,.contact-info,.social-panel,.form{background:#fbfdf8;border-color:#d5dfce}
+  .service p,.benefit p,.step p,.contact-info p,.social-panel>p,.form>p,.faq-a,.stat span{color:#596653}
+  .social-tile{background:#f1f6eb;border-color:#d5dfce;color:#20291d}
+  .section-head h2,.service h3,.benefit b,.step h3,.contact-info h3,.form h3{color:#1b2419}
+  .hero-photo{background:#e1ead9;border-color:#ccd9c2;box-shadow:0 12px 30px rgba(38,54,30,.10)}
+  .hero-photo .photo-tag{background:linear-gradient(110deg,#c7e88b,#e5dda0);color:#1a2417}
+  .btn.outline{color:#283324;border-color:#aab99d}
+  .mobile-call{background:linear-gradient(120deg,#c7ef79,#e3d18a 52%,#c4e58a);color:#182216;border-color:#b4cf88}
+  footer{color:#5b6755;border-color:#d5dfce}
+  .foot b{color:#1b2419}
+}
+
 </style>
 </head>
 <body>
