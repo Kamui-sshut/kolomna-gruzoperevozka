@@ -287,6 +287,17 @@ button,a,.btn{touch-action:manipulation}
 .hero-extra-photos img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;border-radius:11px;border:1px solid rgba(192,220,157,.18);background:#101510}
 @media(max-width:900px){.hero-photo{grid-template-columns:minmax(0,1.1fr) minmax(120px,.9fr);grid-template-rows:repeat(2,minmax(120px,1fr))}.hero-main-photo>img{min-height:260px}}
 @media(max-width:720px){.hero-photo{grid-template-columns:1fr;grid-template-rows:auto;gap:10px}.hero-main-photo{grid-row:auto}.hero-main-photo>img{height:auto;min-height:0;max-height:none;object-fit:contain}.hero-extra-photos{display:grid;grid-template-columns:1fr;gap:10px}.hero-extra-photos img{height:auto;min-height:0;aspect-ratio:16/9;object-fit:cover}}
+
+/* Balance the final service card and align FAQ/contact side by side */
+@media(min-width:901px){.service-grid>.service:last-child{grid-column:2}}
+@media(min-width:581px) and (max-width:900px){.service-grid>.service:last-child{grid-column:1 / -1;width:calc(50% - 9px);justify-self:center}}
+@media(max-width:580px){.service-grid>.service:last-child{grid-column:auto;width:auto}}
+.faq-contact-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:clamp(24px,5vw,70px);align-items:center;padding:82px max(20px,calc((100vw - var(--max))/2))}
+.faq-contact-row>section{min-width:0;padding:0;background:transparent}
+.faq-contact-row>section::before{display:none}
+.faq-contact-row>section>.wrap{width:100%;margin:0}
+@media(max-width:900px){.faq-contact-row{grid-template-columns:1fr;gap:28px;padding:60px 20px}}
+@media(max-width:580px){.faq-contact-row{gap:20px;padding:48px 14px}.faq-contact-row>section{padding:0}}
 </style>
 </head>
 <body>
@@ -361,13 +372,14 @@ button,a,.btn{touch-action:manipulation}
 <div class="step"><div class="step-no">ШАГ 04</div><h3>Выполняем заказ</h3><p>Приезжаем в согласованное время и перевозим груз.</p></div>
 </div></div></section>
 <div class="cta"><div class="wrap"><div class="cta-panel"><div><h2>Нужно что-то перевезти?</h2><p>Позвоните — обсудим маршрут, объём и подходящее время.</p></div><a class="btn" href="tel:+79996785197">☎ 8-999-678-51-97</a></div></div></div>
-<section class="faq" id="faq"><div class="wrap"><div class="section-head"><div><div class="kicker">Ответы на вопросы</div><h2>Часто спрашивают</h2></div></div><div class="faq-list">
+<div class="faq-contact-row"><section class="faq" id="faq"><div class="wrap"><div class="section-head"><div><div class="kicker">Ответы на вопросы</div><h2>Часто спрашивают</h2></div></div><div class="faq-list">
 <div class="faq-item"><button class="faq-q">В каких городах вы работаете?<span>+</span></button><div class="faq-a">Работаем в Коломне и Воскресенске, а также рядом с ними. Позвоните, чтобы уточнить возможность подачи.</div></div>
 <div class="faq-item"><button class="faq-q">Можно заказать только машину без грузчиков?<span>+</span></button><div class="faq-a">Да, состав заказа обсуждается индивидуально. Сообщите, нужна ли помощь с погрузкой и разгрузкой.</div></div>
 <div class="faq-item"><button class="faq-q">От чего зависит стоимость?<span>+</span></button><div class="faq-a">На цену влияют маршрут, объём и характер груза, этажность, необходимость грузчиков и дополнительные работы. Стоимость согласуем перед заказом.</div></div>
 <div class="faq-item"><button class="faq-q">Можно перевезти крупную технику или мебель?<span>+</span></button><div class="faq-a">Да, такие заказы можно обсудить отдельно. Лучше заранее описать габариты и особенности груза.</div></div>
 </div></div></section>
 <section id="contacts"><div class="wrap"><div class="contact-grid"><div class="contact-info"><div class="kicker">Связаться с нами</div><h2>Обсудим вашу перевозку?</h2><p>Позвоните, чтобы рассказать о маршруте, грузе и нужной помощи.</p><a class="contact-phone" href="tel:+79996785197">☎ Позвонить: 8-999-678-51-97</a></div></div></div></section>
+</div>
 </main>
 <footer><div class="wrap foot"><b>ГРУЗОДЕЛО · ГРУЗОПЕРЕВОЗКИ</b><span>Коломна · Воскресенск · 8-999-678-51-97</span><span>© <span id="year"></span> Все права защищены</span></div></footer>
 
